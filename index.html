@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Executive Breakfast Check-in</title>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <style>
+    :root{
+      --bg:#0b1220; --card:#121b2f; --muted:#9fb0d0; --text:#eef3ff;
+      --ok:#1ecb7b; --bad:#ff4d4d; --line:#223055;
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", sans-serif;
+      background: radial-gradient(1200px 700px at 10% 10%, #162449 0, var(--bg) 60%);
+      color:var(--text);
+      min-height:100vh;
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:20px 16px 40px}
+    header{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    h1{margin:0; font-size:22px; letter-spacing:.2px}
+    .sub{color:var(--muted); font-size:13px}
+    .grid{display:grid; grid-template-columns: 1.2fr .8fr; gap:14px; margin-top:14px}
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:end}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px}
+    input[type="file"], input[type="text"], input[type="number"]{
+      width:100%;
+      background:#0f1730;
+      color:var(--text);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      padding:12px 12px;
+      outline:none;
+    }
+    input[type="text"]{
+      font-size:34px;
+      font-weight:800;
+      letter-spacing:1px;
+      padding:14px 14px;
+      height:74px;
+      text-transform:uppercase;
+    }
+    input[type="number"]{
+      font-size:28px;
+      font-weight:800;
+      height:74px;
+      text-align:center;
+    }
+    .btn{
+      border:0;
+      border-radius:16px;
+      padding:12px 14px;
+      font-weight:800;
+      color:#061018;
+      background: var(--ok);
+      cursor:pointer;
+      min-height:54px;
+      box-shadow: 0 10px 20px rgba(30,203,123,.22);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#cfe2ff; box-shadow:none; min-height:44px}
+    .btn.danger{background: var(--bad); color:#fff; box-shadow:none; min-height:44px}
+    .btn.big{
+      min-height:74px;
+      font-size:20px;
+      padding:14px 18px;
+      border-radius:18px;
+      width: 100%;
+    }
+    .pill{
+      display:inline-flex; gap:8px; align-items:center;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.22);
+      color:var(--muted); font-size:12px;
+    }
+    .pill b{color:var(--text)}
+    .stats{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .bigline{height:1px; background:rgba(255,255,255,.08); margin:14px 0}
+
+    .statusBox{
+      display:flex; gap:10px; flex-wrap:wrap;
+      margin-top:10px;
+      padding:10px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background:#0c1430;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .statusBox .left{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+    .statusBox .badge{
+      font-weight:900;
+      border-radius:999px;
+      padding:6px 10px;
+      background: rgba(30,203,123,.12);
+      border:1px solid rgba(30,203,123,.35);
+    }
+    .statusBox .badge.bad{
+      background: rgba(255,77,77,.10);
+      border-color: rgba(255,77,77,.35);
+    }
+
+    .log{
+      max-height:360px; overflow:auto; border-radius:14px;
+      border:1px solid rgba(255,255,255,.08); background:#0c1430;
+      padding:10px;
+    }
+    .log-item{
+      padding:10px; border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    }
+    .log-item:last-child{border-bottom:0}
+    .tag{font-weight:900; color:#33e0ff}
+
+    /* Modal */
+    .modal-back{
+      position:fixed; inset:0; display:none; place-items:center;
+      background: rgba(0,0,0,.65); padding:18px;
+    }
+    .modal{
+      width:min(560px, 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.03));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      padding:16px;
+    }
+    .modal h2{margin:0 0 8px 0; font-size:20px}
+    .modal p{margin:0; color:var(--muted); line-height:1.5}
+    .modal .actions{display:flex; gap:10px; justify-content:flex-end; margin-top:14px; flex-wrap:wrap}
+    .dangerText{color: var(--bad); font-weight:900}
+    .okText{color: var(--ok); font-weight:900}
+  </style>
+
+  <!-- SheetJS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Executive Breakfast Check-in</h1>
+        <div class="sub">แพ็กเกจ: <b>Executive Lounge Breakfast</b> • โหลด Excel ได้หลายไฟล์ • คีย์ห้องไม่พบ → ไม่สามารถรับประทานอาหารที่นี่ได้</div>
+      </div>
+      <div class="row" style="align-items:center">
+        <div class="pill" id="pwaStatus">PWA: <b>กำลังตรวจสอบ…</b></div>
+        <div class="pill">Package: <b>Executive</b></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <section class="card">
+        <div class="row">
+          <div style="flex:1 1 420px">
+            <label>1) โหลดเอกสาร (XLSX) — ได้หลายไฟล์</label>
+            <input id="fileInput" type="file" accept=".xlsx,.xls" multiple />
+          </div>
+          <div style="flex:0 0 auto">
+            <button class="btn secondary" id="clearFilesBtn" title="ล้างข้อมูลที่โหลดทั้งหมด">ล้างรายการ</button>
+          </div>
+        </div>
+
+        <div class="stats" id="stats">
+          <span class="pill">ห้องทั้งหมด: <b id="statRooms">0</b></span>
+          <span class="pill">แขกทั้งหมด: <b id="statGuests">0</b></span>
+          <span class="pill">เช็คอินแล้ว: <b id="statChecked">0</b></span>
+          <span class="pill">ยังไม่เช็คอิน: <b id="statRemain">0</b></span>
+        </div>
+
+        <div class="bigline"></div>
+
+        <div class="row">
+          <div style="flex:1 1 320px">
+            <label>2) เลขห้อง</label>
+            <input id="roomInput" type="text" inputmode="latin" autocomplete="off" placeholder="เช่น A105" />
+          </div>
+          <div style="flex:0 0 160px">
+            <label>จำนวนคน (PAX)</label>
+            <input id="paxInput" type="number" min="1" step="1" value="1" />
+          </div>
+          <div style="flex:1 1 220px">
+            <label>&nbsp;</label>
+            <button class="btn big" id="checkinBtn">เช็คอิน</button>
+          </div>
+        </div>
+
+        <div class="statusBox" id="roomStatusBox" style="display:none">
+          <div class="left">
+            <div class="badge" id="roomStatusBadge">—</div>
+            <div class="sub" id="roomStatusText">—</div>
+          </div>
+          <div class="pill" id="roomStatusCount">0/0</div>
+        </div>
+
+        <div class="sub" style="margin-top:8px">
+          กด <b>Enter</b> ได้จากช่องเลขห้องหรือช่อง PAX • หรือกดปุ่ม <b>เช็คอิน</b> (เหมาะกับ iPad)
+        </div>
+
+        <div class="bigline"></div>
+
+        <div class="row">
+          <button class="btn" id="exportBtn">Export Check-ins (XLSX)</button>
+          <button class="btn secondary" id="exportCsvBtn">Export (CSV)</button>
+          <button class="btn danger" id="resetCheckinsBtn">รีเซ็ตเฉพาะ Check-in</button>
+        </div>
+      </section>
+
+      <!-- RIGHT -->
+      <aside class="card">
+        <div class="row" style="justify-content:space-between; align-items:center">
+          <div class="pill">Log ล่าสุด</div>
+          <div class="pill">สถานะ: <b id="dataStatus">ยังไม่ได้โหลดไฟล์</b></div>
+        </div>
+
+        <div style="margin-top:10px" class="log" id="logBox"></div>
+
+        <div class="bigline"></div>
+
+        <div class="sub">
+          รองรับไฟล์รูปแบบ:<br/>
+          • <b>Room + Name</b> (ห้องซ้ำได้หลายบรรทัด = หลายคนต่อห้อง)<br/>
+          • หรือไฟล์ที่มีคอลัมน์ Room + Pax (ถ้ามี จะใช้ Pax เป็น “จำนวนคนทั้งหมด” ของห้องนั้น)<br/>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-back" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="modalTitle">แจ้งเตือน</h2>
+      <p id="modalBody"></p>
+      <div class="actions">
+        <button class="btn secondary" id="modalClose">ปิด</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
